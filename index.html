@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniBot AI Face</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; user-select: none; }
+body {
+  margin: 0; min-height: 100vh;
+  background: radial-gradient(circle at 50% 40%, #13334c, #040b14 75%);
+  display: flex; justify-content: center; align-items: center;
+  font-family: 'Quicksand', 'Segoe UI', Arial, sans-serif;
+  color: white; overflow: hidden;
+}
+.robot {
+  width: min(92vw, 620px); text-align: center;
+  animation: float 3.8s ease-in-out infinite;
+  display: flex; flex-direction: column; align-items: center;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(0.6deg); }
+}
+.face-container {
+  position: relative; width: 100%; padding: 10px; border-radius: 50px;
+  background: linear-gradient(145deg, #1b435d, #0a1b2a);
+  box-shadow: 0 20px 50px rgba(0,0,0,.7), 0 0 35px rgba(0,217,255,.25);
+}
+.face {
+  width: 100%; aspect-ratio: 1.35 / 1;
+  background: radial-gradient(circle at 50% 30%, #091826, #02060b 85%);
+  border: 3px solid #1e4e68; border-radius: 42px;
+  box-shadow: inset 0 0 45px rgba(0,180,255,.2), inset 0 4px 12px rgba(255,255,255,.08);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  position: relative; overflow: hidden; cursor: pointer;
+  transition: box-shadow .4s ease, border-color .4s ease;
+}
+.face::before {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,217,255,.03) 4px);
+  pointer-events: none; z-index: 10;
+}
+.visor-glare {
+  position: absolute; top: -35%; left: -10%; width: 120%; height: 55%;
+  background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 100%);
+  border-radius: 50%; transform: rotate(-4deg); pointer-events: none; z-index: 11;
+}
+.eyes-row {
+  display: flex; justify-content: center; align-items: center; gap: 13%;
+  width: 100%; height: 55%;
+  transition: transform .25s cubic-bezier(.22,1,.36,1);
+}
+.eye-wrapper {
+  width: 26%; height: 75%; display: flex; justify-content: center; align-items: center;
+  transition: transform .2s ease-out;
+}
+.eye {
+  width: 100%; height: 100%; border-radius: 50% 50% 48% 48%;
+  background: #00e1ff;
+  box-shadow: 0 0 14px #00e1ff, 0 0 35px #00b8ff, 0 0 70px rgba(0,140,255,.65);
+  position: relative;
+  transition: height .16s cubic-bezier(.4,0,.2,1), width .28s cubic-bezier(.34,1.56,.64,1),
+    border-radius .28s ease, transform .3s cubic-bezier(.34,1.56,.64,1),
+    background .35s ease, box-shadow .35s ease;
+}
+.eye::after {
+  content: ""; position: absolute; width: 24%; height: 24%; background: #fff;
+  border-radius: 50%; top: 17%; left: 20%; opacity: .95;
+  box-shadow: 0 0 8px #fff; transition: opacity .15s ease, transform .2s ease;
+}
+.eye::before {
+  content: ""; position: absolute; width: 11%; height: 11%; background: #fff;
+  border-radius: 50%; top: 44%; left: 16%; opacity: .85;
+  transition: opacity .15s ease;
+}
+.cheeks {
+  position: absolute; width: 78%; top: 63%; display: flex; justify-content: space-between;
+  pointer-events: none; opacity: 0; transform: scale(.85);
+  transition: opacity .4s ease, transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.cheek {
+  width: 13%; aspect-ratio: 1.7 / 1;
+  background: radial-gradient(circle, rgba(255,105,180,.75) 0%, rgba(255,105,180,0) 75%);
+  border-radius: 50%; filter: blur(2px);
+}
+.mouth-container { height: 14%; display: flex; justify-content: center; align-items: center; margin-top: 2%; }
+.mouth {
+  width: 34px; height: 10px; border-bottom: 4px solid #00e1ff;
+  border-radius: 0 0 20px 20px; box-shadow: 0 4px 12px rgba(0,225,255,.5);
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+}
+/* Expressions */
+.blink .eye { height: 4% !important; border-radius: 50px !important; transform: scaleX(1.08); }
+.blink .eye::after, .blink .eye::before { opacity: 0; }
+.happy .eye { height: 46%; border-radius: 55% 55% 18% 18%; transform: translateY(-4%); }
+.happy .cheeks { opacity: 1; transform: scale(1); }
+.happy .mouth { width: 42px; height: 16px; border-bottom: 4px solid #00e1ff; border-radius: 0 0 24px 24px; }
+.surprised .eye { height: 112%; width: 105%; border-radius: 50%; }
+.surprised .mouth { width: 18px; height: 18px; border: 3.5px solid #00e1ff; border-radius: 50%; background: rgba(0,225,255,.15); }
+.sleepy .eye { height: 22%; border-radius: 30px; opacity: .75; }
+.sleepy .eye::after, .sleepy .eye::before { opacity: .3; }
+.sleepy .mouth { width: 20px; height: 6px; border-bottom: 3px solid rgba(0,225,255,.6); border-radius: 50%; }
+.sad .eye { height: 68%; border-radius: 45% 45% 60% 60%; }
+.sad .eye-wrapper:first-child .eye { transform: rotate(-10deg); }
+.sad .eye-wrapper:last-child .eye { transform: rotate(10deg); }
+.sad .mouth { width: 32px; height: 10px; border-bottom: none; border-top: 3.5px solid #00e1ff; border-radius: 20px 20px 0 0; transform: translateY(4px); }
+.angry .eye { height: 62%; border-radius: 20% 20% 55% 55%; }
+.angry .eye-wrapper:first-child .eye { transform: rotate(10deg); }
+.angry .eye-wrapper:last-child .eye { transform: rotate(-10deg); }
+.angry .mouth { width: 28px; height: 4px; border-bottom: 3.5px solid #00e1ff; border-radius: 4px; }
+.love .eye {
+  background: #ff69c9; box-shadow: 0 0 18px #ff69c9, 0 0 42px #ff2a9d, 0 0 75px rgba(255,42,157,.6);
+  border-radius: 48%; animation: heartPulse .8s ease-in-out infinite alternate;
+}
+.love .cheeks { opacity: 1; transform: scale(1.1); }
+.love .mouth {
+  width: 38px; height: 15px; border-bottom: 4px solid #ff69c9;
+  box-shadow: 0 4px 12px rgba(255,105,201,.6); border-radius: 0 0 22px 22px;
+}
+@keyframes heartPulse { from { transform: scale(.96); } to { transform: scale(1.06); } }
+.excited .eye { height: 106%; width: 104%; animation: excitedBounce .45s ease-in-out infinite alternate; }
+.excited .cheeks { opacity: 1; transform: scale(1.05); }
+.excited .mouth { width: 44px; height: 20px; border: 3.5px solid #00e1ff; background: rgba(0,225,255,.2); border-radius: 8px 8px 24px 24px; }
+@keyframes excitedBounce { from { transform: translateY(0) scale(1); } to { transform: translateY(-5px) scale(1.03); } }
+.confused .eye-wrapper:first-child .eye { height: 95%; transform: rotate(8deg) translateY(-4px); }
+.confused .eye-wrapper:last-child .eye { height: 62%; transform: rotate(-8deg) translateY(4px); }
+.confused .mouth { width: 24px; height: 8px; border-bottom: 3.5px solid #00e1ff; border-radius: 50%; transform: rotate(-8deg); }
+.talking .eye { height: 82%; border-radius: 52% 52% 24% 24%; animation: talkEyes .35s ease-in-out infinite alternate; }
+.talking .cheeks { opacity: 1; transform: scale(1); }
+.talking .mouth {
+  width: 36px; height: 18px; border: 3.5px solid #00e1ff; background: rgba(0,225,255,.22);
+  border-radius: 10px 10px 22px 22px; animation: talkMouth .16s ease-in-out infinite alternate;
+}
+@keyframes talkEyes { from { transform: scaleY(.94); } to { transform: scaleY(1.05); } }
+@keyframes talkMouth {
+  0% { height: 6px; width: 28px; border-radius: 12px; }
+  100% { height: 22px; width: 38px; border-radius: 8px 8px 24px 24px; }
+}
+</style>
+</head>
+<body>
+<div class="robot">
+  <div class="face-container">
+    <div class="face" id="face" aria-label="Tap the robot face once to start MiniBot">
+      <div class="visor-glare"></div>
+      <div class="eyes-row" id="eyesRow">
+        <div class="eye-wrapper"><div class="eye"></div></div>
+        <div class="eye-wrapper"><div class="eye"></div></div>
+      </div>
+      <div class="cheeks"><div class="cheek"></div><div class="cheek"></div></div>
+      <div class="mouth-container"><div class="mouth"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Existing face-expression bridge */
+const face = document.getElementById("face");
+const eyesRow = document.getElementById("eyesRow");
+let speaking = false;
+let currentExpression = "normal";
+let blinkTimer;
+
+function setExpression(expression) {
+  const aliases = {
+    listening: "confused", thinking: "confused", greeting: "love",
+    welcome: "love", speaking: "talking", curious: "confused", idle: "normal"
+  };
+  const allowed = ["normal","happy","surprised","sleepy","sad","angry","love","excited","confused","talking"];
+  const selected = aliases[expression] || expression;
+  if (!allowed.includes(selected)) return;
+  currentExpression = selected;
+  face.className = "face " + selected;
+}
+window.setBotMode = function(mode) {
+  const modes = {
+    idle:"normal", listening:"confused", thinking:"confused", speaking:"talking",
+    greeting:"love", welcome:"love", happy:"happy", excited:"excited",
+    surprised:"surprised", sad:"sad", confused:"confused", curious:"confused",
+    love:"love", sleepy:"sleepy", angry:"angry"
+  };
+  if (mode === "speaking" || mode === "talking") speaking = true;
+  else speaking = false;
+  setExpression(modes[mode] || mode);
+};
+window.botIdle = () => window.setBotMode("idle");
+window.botListen = () => window.setBotMode("listening");
+window.botThink = () => window.setBotMode("thinking");
+window.botSpeak = () => window.setBotMode("speaking");
+window.botGreeting = () => window.setBotMode("greeting");
+window.botWelcome = () => window.setBotMode("welcome");
+window.botHappy = () => window.setBotMode("happy");
+window.botExcited = () => window.setBotMode("excited");
+window.botSurprised = () => window.setBotMode("surprised");
+window.botSad = () => window.setBotMode("sad");
+window.botConfused = () => window.setBotMode("confused");
+window.botLove = () => window.setBotMode("love");
+window.botSleepy = () => window.setBotMode("sleepy");
+window.botAngry = () => window.setBotMode("angry");
+
+/* Original blink and eye-tracking behaviour */
+function triggerBlink() {
+  if (!speaking && currentExpression !== "sleepy") {
+    face.classList.add("blink");
+    setTimeout(() => {
+      face.classList.remove("blink");
+      if (Math.random() < 0.25) {
+        setTimeout(() => {
+          face.classList.add("blink");
+          setTimeout(() => face.classList.remove("blink"), 140);
+        }, 160);
+      }
+    }, 150);
+  }
+  blinkTimer = setTimeout(triggerBlink, 2200 + Math.random() * 3500);
+}
+document.addEventListener("mousemove", (e) => {
+  if (speaking) return;
+  const rect = face.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const deltaX = Math.max(-1, Math.min(1, (e.clientX-centerX)/(window.innerWidth/2)));
+  const deltaY = Math.max(-1, Math.min(1, (e.clientY-centerY)/(window.innerHeight/2)));
+  eyesRow.style.transform = `translate(${deltaX*14}px, ${deltaY*10}px)`;
+});
+document.addEventListener("mouseleave", () => { eyesRow.style.transform = "translate(0px, 0px)"; });
+setTimeout(triggerBlink, 1500);
+window.botIdle();
+
+/* Gemini Live connection */
+
+/* Gemini Live connection */
+
+const MODEL = "gemini-4-live";
+
+const SYSTEM_INSTRUCTION = `You are MiniBot, a friendly, natural, general-purpose AI robot at a college exhibition.
+Welcome each visitor warmly when the session starts.
+Speak naturally and conversationally.
+Answer questions helpfully and clearly.
+Keep most answers concise, but explain more when asked.
+You can chat about general topics.
+Do not claim to control physical hardware.
+Speak in the language the visitor uses when possible.
+Be polite and suitable for all ages.`;
+
+/* Visible connection status — no Developer Console needed */
+
+const statusLine = document.createElement("div");
+statusLine.style.cssText =
+  "margin-top:12px;color:#8deaff;font-size:13px;text-align:center;min-height:20px;";
+statusLine.textContent = "Tap the robot to start";
+
+document.querySelector(".face-container")
+  .insertAdjacentElement("afterend", statusLine);
+
+function showStatus(message) {
+  statusLine.textContent = message;
+  console.log("[MiniBot]", message);
+}
+
+let ws = null;
+let audioContext = null;
+let micStream = null;
+let micSource = null;
+let micProcessor = null;
+let micMuteGain = null;
+
+let micReady = false;
+let isStarting = false;
+let isConnected = false;
+let welcomeFinished = false;
+
+let audioNextStart = 0;
+let activeAudioSources = new Set();
+
+function setBotStatus(mode) {
+  if (typeof window.setBotMode === "function") {
+    window.setBotMode(mode);
+  }
+}
+
+/* Convert microphone audio to 16-bit PCM */
+
+function resampleTo16k(input, inputRate) {
+  if (inputRate === 16000) return input;
+
+  const ratio = inputRate / 16000;
+  const newLength = Math.floor(input.length / ratio);
+  const result = new Float32Array(newLength);
+
+  for (let i = 0; i < newLength; i++) {
+    const position = i * ratio;
+    const left = Math.floor(position);
+    const right = Math.min(left + 1, input.length - 1);
+    const fraction = position - left;
+
+    result[i] =
+      input[left] * (1 - fraction) +
+      input[right] * fraction;
+  }
+
+  return result;
+}
+
+function floatTo16BitPCM(input) {
+  const output = new Int16Array(input.length);
+
+  for (let i = 0; i < input.length; i++) {
+    const sample = Math.max(-1, Math.min(1, input[i]));
+    output[i] =
+      sample < 0 ? sample * 32768 : sample * 32767;
+  }
+
+  return output;
+}
+
+function pcmToBase64(pcm) {
+  const bytes = new Uint8Array(
+    pcm.buffer,
+    pcm.byteOffset,
+    pcm.byteLength
+  );
+
+  let binary = "";
+
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(
+      ...bytes.subarray(i, Math.min(i + 0x8000, bytes.length))
+    );
+  }
+
+  return btoa(binary);
+}
+
+/* Play Gemini's 24 kHz audio */
+
+function playGeminiAudio(base64) {
+  if (!audioContext) return;
+
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  const sampleCount = Math.floor(bytes.length / 2);
+  if (!sampleCount) return;
+
+  const view = new DataView(
+    bytes.buffer,
+    bytes.byteOffset,
+    bytes.byteLength
+  );
+
+  const samples = new Float32Array(sampleCount);
+
+  for (let i = 0; i < sampleCount; i++) {
+    samples[i] = view.getInt16(i * 2, true) / 32768;
+  }
+
+  const buffer = audioContext.createBuffer(
+    1,
+    sampleCount,
+    24000
+  );
+
+  buffer.copyToChannel(samples, 0);
+
+  const source = audioContext.createBufferSource();
+  source.buffer = buffer;
+  source.connect(audioContext.destination);
+
+  activeAudioSources.add(source);
+
+  source.onended = () => {
+    activeAudioSources.delete(source);
+  };
+
+  const now = audioContext.currentTime;
+
+  if (audioNextStart < now) {
+    audioNextStart = now + 0.04;
+  }
+
+  source.start(audioNextStart);
+  audioNextStart += buffer.duration;
+}
+
+function stopPlayback() {
+  audioNextStart = audioContext
+    ? audioContext.currentTime
+    : 0;
+
+  for (const source of activeAudioSources) {
+    try {
+      source.stop();
+    } catch (_) {}
+  }
+
+  activeAudioSources.clear();
+}
+
+/* Start microphone after MiniBot's welcome */
+
+async function startMicrophone() {
+  if (micReady) return;
+
+  showStatus("Requesting microphone permission...");
+
+  micStream = await navigator.mediaDevices.getUserMedia({
+    audio: {
+      channelCount: 1,
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true
+    }
+  });
+
+  micSource = audioContext.createMediaStreamSource(micStream);
+
+  micProcessor = audioContext.createScriptProcessor(
+    4096,
+    1,
+    1
+  );
+
+  micProcessor.onaudioprocess = (event) => {
+    if (!ws || ws.readyState !== WebSocket.OPEN || !micReady) {
+      return;
+    }
+
+    const input = event.inputBuffer.getChannelData(0);
+
+    const audio16k = resampleTo16k(
+      input,
+      audioContext.sampleRate
+    );
+
+    const pcm = floatTo16BitPCM(audio16k);
+
+    ws.send(JSON.stringify({
+      realtimeInput: {
+        audio: {
+          data: pcmToBase64(pcm),
+          mimeType: "audio/pcm;rate=16000"
+        }
+      }
+    }));
+  };
+
+  micSource.connect(micProcessor);
+
+  // Keep the processor active without microphone feedback.
+  micMuteGain = audioContext.createGain();
+  micMuteGain.gain.value = 0;
+
+  micProcessor.connect(micMuteGain);
+  micMuteGain.connect(audioContext.destination);
+
+  micReady = true;
+
+  showStatus("Listening! Speak to MiniBot.");
+  setBotStatus("listening");
+}
+
+function stopMicrophone() {
+  micReady = false;
+
+  if (micProcessor) {
+    micProcessor.disconnect();
+    micProcessor.onaudioprocess = null;
+    micProcessor = null;
+  }
+
+  if (micMuteGain) {
+    micMuteGain.disconnect();
+    micMuteGain = null;
+  }
+
+  if (micSource) {
+    micSource.disconnect();
+    micSource = null;
+  }
+
+  if (micStream) {
+    micStream.getTracks().forEach(track => track.stop());
+    micStream = null;
+  }
+}
+
+/* Connect to Gemini Live */
+
+async function startBot() {
+  if (isStarting || isConnected) return;
+
+  isStarting = true;
+  face.removeEventListener("click", startBot);
+
+  try {
+    showStatus("Starting MiniBot...");
+    setBotStatus("greeting");
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+      throw new Error(
+        "Microphone unavailable. Use localhost or HTTPS."
+      );
+    }
+
+    audioContext = new (
+      window.AudioContext || window.webkitAudioContext
+    )();
+
+    await audioContext.resume();
+
+    showStatus("Getting secure Gemini token...");
+
+    const tokenResponse = await fetch(
+      "/api/token",
+      { cache: "no-store" }
+    );
+
+    if (!tokenResponse.ok) {
+      throw new Error(
+        "Token error: " + await tokenResponse.text()
+      );
+    }
+
+    const tokenData = await tokenResponse.json();
+
+    if (!tokenData.token) {
+      throw new Error("No token received from backend.");
+    }
+
+    showStatus("Connecting to Gemini Live...");
+
+    const wsURL =
+      "wss://generativelanguage.googleapis.com/ws/" +
+      "google.ai.generativelanguage.v1beta." +
+      "GenerativeService.BidiGenerateContentConstrained" +
+      "?access_token=" + encodeURIComponent(tokenData.token);
+
+    ws = new WebSocket(wsURL);
+
+    let setupTimer = setTimeout(() => {
+      if (!isConnected) {
+        showStatus("Gemini setup timed out. Please refresh and retry.");
+        setBotStatus("sad");
+      }
+    }, 20000);
+
+    ws.onopen = () => {
+      showStatus("Connected. Configuring MiniBot...");
+
+      ws.send(JSON.stringify({
+        setup: {
+          model: "models/" + MODEL,
+          generationConfig: {
+            responseModalities: ["AUDIO"]
+          },
+          systemInstruction: {
+            parts: [{ text: SYSTEM_INSTRUCTION }]
+          }
+        }
+      }));
+    };
+
+    ws.onmessage = async (event) => {
+      let message;
+
+      try {
+        const raw = event.data instanceof Blob
+          ? await event.data.text()
+          : event.data;
+
+        message = JSON.parse(raw);
+      } catch (error) {
+        showStatus("Could not read Gemini's response.");
+        console.error(error);
+        return;
+      }
+
+      if (message.error) {
+        showStatus(
+          "Gemini error: " + JSON.stringify(message.error)
+        );
+        console.error(message.error);
+        setBotStatus("sad");
+        return;
+      }
+
+      if (message.setupComplete) {
+        clearTimeout(setupTimer);
+
+        isConnected = true;
+
+        showStatus("Connected! MiniBot is preparing your welcome...");
+        setBotStatus("greeting");
+
+        ws.send(JSON.stringify({
+          clientContent: {
+            turns: [{
+              role: "user",
+              parts: [{
+                text:
+                  "Please warmly welcome the visitor to the MiniBot exhibition. " +
+                  "Introduce yourself in one or two friendly sentences and invite them to talk with you."
+              }]
+            }],
+            turnComplete: true
+          }
+        }));
+
+        return;
+      }
+
+      if (message.serverContent) {
+        const content = message.serverContent;
+
+        if (content.interrupted) {
+          stopPlayback();
+          setBotStatus("listening");
+        }
+
+        if (content.modelTurn &&
+            content.modelTurn.parts) {
+
+          for (const part of content.modelTurn.parts) {
+            if (part.inlineData && part.inlineData.data) {
+              showStatus("MiniBot is speaking...");
+              setBotStatus("speaking");
+              playGeminiAudio(part.inlineData.data);
+            }
+          }
+        }
+
+        if (content.turnComplete) {
+          if (!welcomeFinished) {
+            welcomeFinished = true;
+
+            try {
+              await startMicrophone();
+            } catch (error) {
+              showStatus(
+                "Microphone error: " + error.message
+              );
+              setBotStatus("sad");
+            }
+          } else {
+            showStatus("Listening! Speak to MiniBot.");
+            setBotStatus("listening");
+          }
+        }
+      }
+    };
+
+    ws.onerror = () => {
+      showStatus(
+        "WebSocket connection error. Check internet or Gemini access."
+      );
+      setBotStatus("sad");
+    };
+
+    ws.onclose = (event) => {
+      clearTimeout(setupTimer);
+
+      showStatus(
+        "Connection closed. Code: " +
+        event.code + ". " +
+        (event.reason || "No additional reason.")
+      );
+
+      isConnected = false;
+      stopMicrophone();
+      setBotStatus("idle");
+
+      if (!welcomeFinished) {
+        face.addEventListener(
+          "click",
+          startBot,
+          { once: true }
+        );
+      }
+    };
+
+  } catch (error) {
+    showStatus("MiniBot error: " + error.message);
+    console.error(error);
+
+    stopMicrophone();
+
+    if (ws) {
+      try {
+        ws.close();
+      } catch (_) {}
+    }
+
+    if (audioContext) {
+      try {
+        await audioContext.close();
+      } catch (_) {}
+
+      audioContext = null;
+    }
+
+    setBotStatus("idle");
+
+    face.addEventListener(
+      "click",
+      startBot,
+      { once: true }
+    );
+
+  } finally {
+    isStarting = false;
+  }
+}
+
+/* One click starts MiniBot */
+
+face.addEventListener(
+  "click",
+  startBot,
+  { once: true }
+);
+</script>
+</body>
+</html>
